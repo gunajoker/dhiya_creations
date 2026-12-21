@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dhiya Creations</title>
+    <meta
+      name="claude:search"
+      content="An online saree boutique storefront for Dhiya Creations. Shows a hero, a filterable saree collection by fabric with prices, how to order by WhatsApp, and delivery and contact details. Sample sarees and prices are placeholders to edit. Also called a saree shop website or online boutique."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Layout idea: left-aligned editorial header, saree grid with fabric filter chips, order steps strip, contact footer. */
+      :root {
+        --ink: #2b1630;
+        --plum: #6b2d5c;
+        --rose: #e8a0b4;
+        --paper: #fbf6f7;
+        --card: #ffffff;
+        --line: #ead9de;
+        --muted: #4f3a4e;
+        --display: "Poppins", system-ui, sans-serif;
+        --body: "Nunito Sans", system-ui, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --ink: #f6e9ef;
+          --plum: #e8a0b4;
+          --rose: #6b2d5c;
+          --paper: #1c1020;
+          --card: #27172c;
+          --line: #3d2744;
+          --muted: #bda5bb;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --ink: #f6e9ef;
+        --plum: #e8a0b4;
+        --rose: #6b2d5c;
+        --paper: #1c1020;
+        --card: #27172c;
+        --line: #3d2744;
+        --muted: #bda5bb;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 400 18px/1.6 var(--body);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        font-weight: 600;
+        text-wrap: balance;
+        margin: 0;
+        line-height: 1.25;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--plum);
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
+        flex-wrap: wrap;
+      }
+      .logo {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 1.5rem;
+        text-decoration: none;
+      }
+      nav {
+        display: flex;
+        gap: 20px;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+      nav a {
+        text-decoration: none;
+        color: var(--muted);
+      }
+      nav a:hover {
+        color: var(--ink);
+      }
+      nav {
+        align-items: center;
+      }
+      .ig-icon,
+      .ig-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ig-icon svg,
+      .ig-link svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+      .ig-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .ig-link:hover {
+        color: var(--ink);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 32px;
+        align-items: center;
+        padding: 48px 0 56px;
+      }
+      .hero h1 {
+        font-size: clamp(2rem, 4.6vw, 3.2rem);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .hero p {
+        max-width: 46ch;
+        color: var(--muted);
+        font-size: 1.1rem;
+        margin: 16px 0 24px;
+      }
+      .btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 2px solid var(--plum);
+        background: var(--plum);
+        color: var(--paper);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--plum);
+      }
+      .hero-art {
+        background: var(--rose);
+        border-radius: 200px 200px 16px 16px;
+        padding: 28px;
+        display: flex;
+        justify-content: center;
+      }
+      .hero-art svg {
+        width: min(240px, 70%);
+        height: auto;
+        display: block;
+      }
+      @media (max-width: 760px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-art {
+          order: -1;
+        }
+        .hero-art svg {
+          width: 150px;
+        }
+      }
+    </style>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#top" id="shopName">Dhiya Creations</a>
+        <nav aria-label="Main">
+          <a href="#collection">Sarees</a><a href="#order">How to order</a
+          ><a href="#contact">Contact</a
+          ><a
+            class="ig-icon"
+            id="igHead"
+            href="https://www.instagram.com/"
+            target="_blank"
+            rel="noopener"
+            aria-label="Dhiya Creations on Instagram"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <div class="wrap hero">
+        <div>
+          <h1>Sarees chosen with care, delivered to your door.</h1>
+          <p>
+            Soft silk, Kanchi cotton, art silk, fancy cotton and premium silk
+            sarees from Dhiya Creations. Browse here, then message us on
+            WhatsApp to order. Same-day delivery in Coimbatore, and same-day
+            courier dispatch to every other place.
+          </p>
+          <div class="btns">
+            <a class="btn" href="#collection">See the sarees</a>
+            <a
+              class="btn alt"
+              id="heroWa"
+              href="https://wa.me/917094938490"
+              target="_blank"
+              rel="noopener"
+              >Chat on WhatsApp</a
+            >
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div id="heroSaree"></div>
+        </div>
+      </div>
+
+      <style>
+        #collection {
+          padding: 48px 20px;
+          border-top: 1px solid var(--line);
+        }
+        .head {
+          display: flex;
+          justify-content: space-between;
+          align-items: end;
+          gap: 16px;
+          flex-wrap: wrap;
+          margin-bottom: 24px;
+        }
+        .head h2 {
+          font-size: 2rem;
+        }
+        .chips {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .chip {
+          border: 1.5px solid var(--line);
+          background: var(--card);
+          color: var(--ink);
+          border-radius: 999px;
+          padding: 7px 16px;
+          font: inherit;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .chip[aria-pressed="true"] {
+          background: var(--plum);
+          border-color: var(--plum);
+          color: var(--paper);
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+          gap: 20px;
+        }
+        .item {
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        .pic {
+          aspect-ratio: 4/5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+        }
+        .badge {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          background: #c0262d;
+          color: #fff;
+          font-weight: 700;
+          font-size: 0.9rem;
+          padding: 4px 10px;
+          border-radius: 999px;
+        }
+        .pic svg {
+          width: 62%;
+          height: auto;
+          display: block;
+          box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+          border-radius: 4px;
+        }
+        .info {
+          padding: 14px 16px 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          flex: 1;
+        }
+        .info h3 {
+          font-size: 1.15rem;
+        }
+        .meta {
+          color: var(--muted);
+          font-size: 1rem;
+        }
+        .price {
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+        }
+        .price s {
+          font-weight: 400;
+          color: var(--muted);
+          margin-left: 6px;
+        }
+        .info .btn {
+          margin-top: auto;
+          text-align: center;
+          padding: 9px 14px;
+          font-size: 0.95rem;
+        }
+        .note {
+          color: var(--muted);
+          font-size: 0.95rem;
+          margin-top: 20px;
+        }
+      </style>
+      <section id="collection" class="wrap">
+        <div class="head">
+          <h2>The collection</h2>
+          <div
+            class="chips"
+            id="chips"
+            role="group"
+            aria-label="Filter sarees"
+          ></div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p class="note">
+          Sample sarees and prices. Colours in real photos may differ slightly
+          from your screen.
+        </p>
+      </section>
+
+      <style>
+        #order {
+          background: var(--plum);
+          color: var(--paper);
+          padding: 48px 0;
+        }
+        #order h2 {
+          font-size: 2rem;
+          margin-bottom: 24px;
+        }
+        .steps {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 24px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          counter-reset: s;
+        }
+        .steps li {
+          counter-increment: s;
+          border-top: 2px solid
+            color-mix(in srgb, var(--paper) 40%, transparent);
+          padding-top: 14px;
+        }
+        .steps li::before {
+          content: "Step " counter(s);
+          display: block;
+          font-size: 0.8rem;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          opacity: 0.8;
+          margin-bottom: 4px;
+        }
+        .steps b {
+          display: block;
+          font-size: 1.1rem;
+          margin-bottom: 4px;
+        }
+      </style>
+      <section id="order">
+        <div class="wrap">
+          <h2>How to order</h2>
+          <ol class="steps">
+            <li>
+              <b>Pick a saree</b>Tap Order on any saree. WhatsApp opens with the
+              saree name already filled in.
+            </li>
+            <li>
+              <b>Get real photos</b>We send photos and a short video of the
+              exact piece, so you see the true colour and fabric.
+            </li>
+            <li>
+              <b>Pay and receive</b>Pay by UPI. In Coimbatore we deliver the
+              same day. For other places we courier it the same day and send you
+              the tracking number.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <style>
+        #contact {
+          padding: 48px 20px;
+        }
+        #contact h2 {
+          font-size: 2rem;
+          margin-bottom: 20px;
+        }
+        .cols {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 24px;
+        }
+        .cols h3 {
+          font-size: 1.1rem;
+          margin-bottom: 6px;
+        }
+        .cols p {
+          margin: 0;
+          color: var(--muted);
+        }
+      </style>
+      <section id="contact" class="wrap">
+        <h2>Talk to us</h2>
+        <div class="cols">
+          <div>
+            <h3>WhatsApp</h3>
+            <p id="phoneText">+91 99999 99999</p>
+          </div>
+          <div>
+            <h3>Instagram</h3>
+            <p>
+              <a
+                class="ig-link"
+                id="igContact"
+                href="https://www.instagram.com/"
+                target="_blank"
+                rel="noopener"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span id="igText">@dhiya_creationss</span></a
+              >
+            </p>
+          </div>
+          <div>
+            <h3>Reply time</h3>
+            <p>Every day, 10 am to 9 pm. We answer as soon as we can.</p>
+          </div>
+          <div>
+            <h3>Delivery</h3>
+            <p>
+              Coimbatore: same-day delivery. Other places: sent by courier the
+              same day, and arrives in 3 to 6 days depending on the location.
+              Exchange or return within 3 days if the saree arrives damaged.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+    <footer>
+      <div class="wrap">
+        © <span id="yr"></span> <span id="shopName2">Dhiya Creations</span>.
+        Online store, no physical shop.
+      </div>
+    </footer>
+
+    <script>
+      /* EDIT THIS BLOCK: your details and sarees. */
+      const SHOP = {
+        name: "Dhiya Creations",
+        phone: "917094938490",
+        phoneShown: "+91 70949 38490",
+        instagram: "dhiya_creationss", // your Instagram username, without the @
+      };
+      /* DISCOUNTS. For each category, MRP is the crossed-out price. Change a number and every saree in that category updates.
+   The red tag is worked out for you and rounded down to the nearest 5%.
+   Leave a category out of MRP to show no discount. To override one saree, give it its own was: 1999 */
+      const OFF = {};
+      const MRP = {
+        "Soft Silk": 1600,
+        "Kanchi Cotton": 1250,
+        "Art Silk": 1150,
+        "Fancy Cotton": 900,
+        "Premium Silk": 5000,
+      };
+      /* color = saree body, border = zari border colour, bg = light backdrop on the card, price = selling price */
+      const SAREES = [
+        {
+          name: "Soft Silk, Peacock Blue",
+          type: "Soft Silk",
+          color: "#1f5f8f",
+          border: "#e3b23c",
+          bg: "#d6e6f3",
+          price: 1199,
+          was: 0,
+        },
+        {
+          name: "Soft Silk, Rose Pink",
+          type: "Soft Silk",
+          color: "#d4577f",
+          border: "#e8c766",
+          bg: "#f9dce6",
+          price: 1199,
+          was: 0,
+        },
+        {
+          name: "Kanchi Cotton, Mustard",
+          type: "Kanchi Cotton",
+          color: "#d9a21b",
+          border: "#7a1f3d",
+          bg: "#fbefc9",
+          price: 999,
+          was: 0,
+        },
+        {
+          name: "Kanchi Cotton, Green",
+          type: "Kanchi Cotton",
+          color: "#2f7a4a",
+          border: "#f1d77a",
+          bg: "#d6ecdd",
+          price: 999,
+          was: 0,
+        },
+        {
+          name: "Art Silk, Wine Red",
+          type: "Art Silk",
+          color: "#7a1f3d",
+          border: "#e3b23c",
+          bg: "#f0d3dc",
+          price: 799,
+          was: 0,
+        },
+        {
+          name: "Art Silk, Teal",
+          type: "Art Silk",
+          color: "#1f7f7a",
+          border: "#f1e3b1",
+          bg: "#d3efec",
+          price: 799,
+          was: 0,
+        },
+        {
+          name: "Fancy Cotton, Coral",
+          type: "Fancy Cotton",
+          color: "#e2674a",
+          border: "#ffffff",
+          bg: "#fbddd3",
+          price: 699,
+          was: 0,
+        },
+        {
+          name: "Fancy Cotton, Lavender",
+          type: "Fancy Cotton",
+          color: "#8d6fc2",
+          border: "#f3e7a8",
+          bg: "#e6def5",
+          price: 699,
+          was: 0,
+        },
+        {
+          name: "Premium Silk, Maroon",
+          type: "Premium Silk",
+          color: "#8a1c36",
+          border: "#e3b23c",
+          bg: "#f3d6dc",
+          price: 3799,
+          was: 0,
+        },
+        {
+          name: "Premium Silk, Emerald",
+          type: "Premium Silk",
+          color: "#0f6b4a",
+          border: "#e8c766",
+          bg: "#cfeadf",
+          price: 3799,
+          was: 0,
+        },
+      ];
+
+      function sareeSvg(s) {
+        const pleats = [18, 26, 34, 42, 50, 58, 66, 74]
+          .map(
+            (x) =>
+              `<line x1="${x}" y1="14" x2="${x}" y2="120" stroke="rgba(0,0,0,.12)" stroke-width="1"/>`,
+          )
+          .join("");
+        const motifs = [30, 52, 74]
+          .map(
+            (y) =>
+              `<path d="M12 ${y} l5 5 l-5 5 l-5 -5 Z" fill="${s.border}" opacity=".8"/>`,
+          )
+          .join("");
+        return `<svg viewBox="0 0 100 130" role="img" aria-label="${s.name} saree">
+    <rect width="100" height="130" fill="${s.color}"/>
+    ${pleats}
+    <rect y="0" width="100" height="14" fill="${s.border}"/>
+    <rect y="116" width="100" height="14" fill="${s.border}"/>
+    <rect y="0" width="100" height="3" fill="rgba(0,0,0,.18)"/>
+    <rect y="127" width="100" height="3" fill="rgba(0,0,0,.18)"/>
+    <rect x="82" y="14" width="18" height="102" fill="${s.border}" opacity=".35"/>
+    ${motifs}
+    <g fill="${s.border}" opacity=".85"><circle cx="40" cy="48" r="3"/><circle cx="58" cy="72" r="3"/><circle cx="36" cy="92" r="3"/><circle cx="62" cy="34" r="3"/></g>
+  </svg>`;
+      }
+      const waLink = (msg) =>
+        `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(msg)}`;
+      const rupee = (n) => "\u20B9" + n.toLocaleString("en-IN");
+
+      document.getElementById("shopName").textContent = SHOP.name;
+      document.getElementById("shopName2").textContent = SHOP.name;
+      document.getElementById("phoneText").textContent = SHOP.phoneShown;
+      document.getElementById("heroWa").href = waLink(
+        "Hi, I saw your website and want to see sarees.",
+      );
+      document.getElementById("heroSaree").innerHTML = sareeSvg({
+        name: "Featured",
+        color: "#6b2d5c",
+        border: "#e8c766",
+      });
+      document.getElementById("yr").textContent = new Date().getFullYear();
+      const igUrl = "https://www.instagram.com/" + SHOP.instagram + "/";
+      document.getElementById("igHead").href = igUrl;
+      document.getElementById("igContact").href = igUrl;
+      document.getElementById("igText").textContent = "@" + SHOP.instagram;
+
+      const chipsEl = document.getElementById("chips"),
+        gridEl = document.getElementById("grid");
+      const types = ["All", ...new Set(SAREES.map((d) => d.type))];
+      let active = "All";
+
+      function deal(d) {
+        const off = OFF[d.type] || 0;
+        const fixed = d.was || MRP[d.type] || 0;
+        const was =
+          fixed ||
+          (off ? Math.round(d.price / (1 - off / 100) / 50) * 50 - 1 : 0);
+        const pct = fixed
+          ? Math.floor(((1 - d.price / fixed) * 100) / 5) * 5
+          : off;
+        return { was, pct };
+      }
+      function render() {
+        chipsEl.innerHTML = types
+          .map(
+            (t) =>
+              `<button class="chip" type="button" data-t="${t}" aria-pressed="${t === active}">${t}</button>`,
+          )
+          .join("");
+        gridEl.innerHTML = SAREES.filter(
+          (d) => active === "All" || d.type === active,
+        )
+          .map(
+            (d) => `
+    <article class="item">
+      <div class="pic" style="background:${d.bg}">${deal(d).pct ? `<span class="badge">${deal(d).pct}% OFF</span>` : ""}${sareeSvg(d)}</div>
+      <div class="info">
+        <h3>${d.name}</h3>
+        <div class="meta">${d.type} · 5.5 m with blouse piece</div>
+        <div class="price">${rupee(d.price)}${deal(d).was ? `<s>${rupee(deal(d).was)}</s>` : ""}</div>
+        <a class="btn" href="${waLink("Hi, I want to order: " + d.name + " (" + rupee(d.price) + ")")}" target="_blank" rel="noopener">Order on WhatsApp</a>
+      </div>
+    </article>`,
+          )
+          .join("");
+      }
+      chipsEl.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-t]");
+        if (b) {
+          active = b.dataset.t;
+          render();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
