@@ -321,6 +321,46 @@
           padding: 4px 10px;
           border-radius: 999px;
         }
+        .pic {
+          overflow: hidden;
+        }
+        .zoom-btn {
+          position: absolute;
+          inset: 0;
+          padding: 0;
+          border: 0;
+          background: none;
+          cursor: zoom-in;
+        }
+        .pic img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.35s ease;
+        }
+        @media (hover: hover) {
+          .zoom-btn:hover img {
+            transform: scale(1.06);
+          }
+        }
+        .zoom-hint {
+          position: absolute;
+          right: 10px;
+          bottom: 10px;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: rgba(20, 10, 24, 0.72);
+          color: #fff;
+          display: grid;
+          place-items: center;
+          pointer-events: none;
+        }
+        .zoom-hint svg {
+          width: 20px;
+          height: 20px;
+        }
         .pic svg {
           width: 62%;
           height: auto;
@@ -514,6 +554,123 @@
       </div>
     </footer>
 
+    <style>
+      #lb {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        background: rgba(15, 8, 18, 0.95);
+        color: #fff;
+        overflow: hidden;
+      }
+      #lb:not([open]) {
+        display: none;
+      }
+      #lb::backdrop {
+        background: rgba(15, 8, 18, 0.95);
+      }
+      .lb-stage {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        touch-action: none;
+        cursor: zoom-in;
+      }
+      .lb-stage.zoomed {
+        cursor: grab;
+      }
+      .lb-stage.drag {
+        cursor: grabbing;
+      }
+      .lb-stage img {
+        max-width: 100vw;
+        max-height: 100vh;
+        max-height: 100dvh;
+        width: auto;
+        height: auto;
+        user-select: none;
+        -webkit-user-drag: none;
+        will-change: transform;
+      }
+      .lb-frame {
+        position: relative; /* shrink-wraps the photo so controls sit on it */
+        line-height: 0;
+      }
+      .lb-bar {
+        position: absolute;
+        top: 50%; /* eye level: halfway down the photo */
+        right: 10px;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: #6b2d5c; /* brand purple, fixed so it stays purple in dark mode */
+        border: 1.5px solid rgba(255, 255, 255, 0.6); /* keeps it visible on dark/purple photos */
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        z-index: 2;
+        cursor: default;
+      }
+      .lb-bar button {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .lb-bar button svg {
+        width: 22px;
+        height: 22px;
+      }
+      .lb-bar button:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .lb-bar .sep {
+        height: 1px;
+        margin: 2px 8px;
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .lb-cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 28px 14px 12px;
+        text-align: center;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+        pointer-events: none;
+        z-index: 1;
+      }
+    </style>
+    <dialog id="lb" aria-label="Saree photo viewer">
+      <div class="lb-stage" id="lbStage">
+        <div class="lb-frame" id="lbFrame">
+          <img id="lbImg" alt="" draggable="false" />
+          <div class="lb-bar" role="toolbar" aria-label="Zoom controls">
+            <button type="button" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" id="lbIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button type="button" id="lbOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          </div>
+          <div class="lb-cap" id="lbCap"></div>
+        </div>
+      </div>
+    </dialog>
+
     <script>
       /* EDIT THIS BLOCK: your details and sarees. */
       const SHOP = {
@@ -570,6 +727,16 @@
           bg: "#d6ecdd",
           price: 999,
           was: 0,
+        },
+        {
+          name: "Kanchi Cotton, Maroon",
+          type: "Kanchi Cotton",
+          color: "#5a1a2b",
+          border: "#c9a24a",
+          bg: "#f2d9dd",
+          price: 999,
+          was: 0,
+          img: "images/kanchi-cotton-maroon.webp", // real photo; leave out to show the drawing
         },
         {
           name: "Art Silk, Wine Red",
@@ -702,7 +869,7 @@
           .map(
             (d) => `
     <article class="item">
-      <div class="pic" style="background:${d.bg}">${deal(d).pct ? `<span class="badge">${deal(d).pct}% OFF</span>` : ""}${sareeSvg(d)}</div>
+      <div class="pic" style="background:${d.bg}">${deal(d).pct ? `<span class="badge">${deal(d).pct}% OFF</span>` : ""}${d.img ? `<button type="button" class="zoom-btn" data-img="${d.img}" data-name="${d.name}" aria-label="View ${d.name} larger and zoom"><img src="${d.img}" alt="${d.name} saree" width="640" height="800" loading="lazy" /><span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span></button>` : sareeSvg(d)}</div>
       <div class="info">
         <h3>${d.name}</h3>
         <div class="meta">${d.type} · 5.5 m with blouse piece</div>
@@ -721,6 +888,126 @@
         }
       });
       render();
+      /* Photo zoom viewer: tap a photo to open. Pinch / wheel / double-tap to zoom, drag to move. */
+      (() => {
+        const lb = document.getElementById("lb"),
+          stage = document.getElementById("lbStage"),
+          img = document.getElementById("lbImg"),
+          cap = document.getElementById("lbCap");
+        const MAX = 5;
+        let sc = 1, tx = 0, ty = 0, opener = null;
+        const pts = new Map();
+        let pinch = null, tap = { t: 0, x: 0, y: 0 }, moved = 0, downAt = 0;
+
+        const clamp = () => {
+          const r = stage.getBoundingClientRect();
+          const mx = Math.max(0, (img.offsetWidth * sc - r.width) / 2);
+          const my = Math.max(0, (img.offsetHeight * sc - r.height) / 2);
+          tx = Math.min(mx, Math.max(-mx, tx));
+          ty = Math.min(my, Math.max(-my, ty));
+        };
+        const apply = () => {
+          if (sc <= 1.001) { sc = 1; tx = ty = 0; }
+          clamp();
+          img.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+          stage.classList.toggle("zoomed", sc > 1);
+        };
+        // zoom to newSc keeping the point under (cx, cy) (screen coords) fixed
+        const zoomAt = (cx, cy, newSc) => {
+          newSc = Math.min(MAX, Math.max(1, newSc));
+          const r = stage.getBoundingClientRect();
+          const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
+          const k = newSc / sc;
+          tx = px - k * (px - tx);
+          ty = py - k * (py - ty);
+          sc = newSc;
+          apply();
+        };
+        const center = () => {
+          const r = stage.getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        };
+
+        const open = (btn) => {
+          opener = btn;
+          sc = 1; tx = ty = 0; apply();
+          const src = btn.dataset.img;
+          img.alt = btn.dataset.name + " saree";
+          // bigger copy lives in images/large/, fall back to the card image if missing
+          img.onerror = () => { img.onerror = null; img.src = src; };
+          img.src = src.replace(/^images\//, "images/large/");
+          cap.textContent = btn.dataset.name + " \u00B7 double-tap to zoom";
+          lb.showModal();
+        };
+        gridEl.addEventListener("click", (e) => {
+          const b = e.target.closest(".zoom-btn");
+          if (b) open(b);
+        });
+        const close = () => lb.close();
+        lb.addEventListener("close", () => { img.removeAttribute("src"); if (opener) opener.focus(); });
+        document.getElementById("lbClose").addEventListener("click", close);
+        document.getElementById("lbIn").addEventListener("click", () => zoomAt(...center(), sc * 1.6));
+        document.getElementById("lbOut").addEventListener("click", () => zoomAt(...center(), sc / 1.6));
+        document.addEventListener("keydown", (e) => {
+          if (!lb.open) return;
+          if (e.key === "+" || e.key === "=") zoomAt(...center(), sc * 1.4);
+          if (e.key === "-") zoomAt(...center(), sc / 1.4);
+        });
+
+        stage.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          zoomAt(e.clientX, e.clientY, sc * Math.exp(-e.deltaY * 0.0025));
+        }, { passive: false });
+
+        const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+        const mid = () => { const [a, b] = [...pts.values()]; return [(a.x + b.x) / 2, (a.y + b.y) / 2]; };
+
+        stage.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".lb-bar")) return; // let the buttons handle their own clicks
+          stage.setPointerCapture(e.pointerId);
+          pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pts.size === 1) { moved = 0; downAt = Date.now(); }
+          if (pts.size === 2) pinch = { d: dist(), s: sc };
+          stage.classList.add("drag");
+        });
+        stage.addEventListener("pointermove", (e) => {
+          const p = pts.get(e.pointerId);
+          if (!p) return;
+          const dx = e.clientX - p.x, dy = e.clientY - p.y;
+          p.x = e.clientX; p.y = e.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          if (pts.size === 2 && pinch) {
+            const [mx, my] = mid();
+            zoomAt(mx, my, pinch.s * (dist() / pinch.d));
+          } else if (pts.size === 1 && sc > 1) {
+            tx += dx; ty += dy; apply();
+          }
+        });
+        const up = (e) => {
+          if (!pts.has(e.pointerId)) return;
+          pts.delete(e.pointerId);
+          if (pts.size < 2) pinch = null;
+          if (pts.size === 0) {
+            stage.classList.remove("drag");
+            // double tap / double click toggles zoom
+            if (e.type === "pointerup" && moved < 10 && Date.now() - downAt < 300) {
+              const r = img.getBoundingClientRect();
+              if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+                close(); // tap on the dark area outside the photo
+                return;
+              }
+              const now = Date.now();
+              if (now - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40) {
+                zoomAt(e.clientX, e.clientY, sc > 1 ? 1 : 2.5);
+                tap.t = 0;
+              } else tap = { t: now, x: e.clientX, y: e.clientY };
+            }
+          }
+        };
+        stage.addEventListener("pointerup", up);
+        stage.addEventListener("pointercancel", up);
+        addEventListener("resize", () => lb.open && apply());
+      })();
     </script>
   </body>
 </html>
